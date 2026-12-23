@@ -171,7 +171,13 @@ Printed it? Changed it? **Please [open an issue](../../issues) with a photo, you
 
 ## License
 
-No license has been chosen yet, so all rights are reserved for now. Want to use or remix the files? Ask in an [issue](../../issues).
+Free for everyone under [Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)](LICENSE).
+
+- **You can** download, print, use, change and share the files for free.
+- **Credit** the author, link to this repository, and say what you changed.
+- **Share alike:** if you share a modified version, publish it under the same license, so others can use and improve it too.
+
+Made an improvement? Please send it back as a [pull request](../../pulls) or post it in an [issue](../../issues).
 
 ---
 
