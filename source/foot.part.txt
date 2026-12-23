@@ -1,0 +1,25 @@
+partdown 2
+part "Stopka" {
+  material "TPU 95A" (density: 0.00121 g/mm3)
+  color "#d9468f"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "TPU" (density: 0.00115 g/mm3)
+
+  use leg = part("leg.part")
+  param thick: length = 3.2 in 2..6 "Soft foot below the leg"
+  let seat = -leg.length
+  // The lower edge of the leg's windows.
+  let edge = -(leg.length + 0.5) / 2 - 1 - (leg.length - 9.5) / 2
+
+  // A soft ring takes the knock. Its middle stays open.
+  sketch ring_plan on xz { ring = path([6, seat], line([8, seat]), arc([7.6, seat - thick], through: [8.6, seat - thick / 2]), line([6, seat - thick])) }
+  ring = revolve(ring_plan, axis: y)
+  // Three fingers push up inside the leg, and their barbs snap into its windows.
+  // why: pinch the barbs in through the windows to take the foot off, with the motor left alone.
+  sketch finger_plan on yz { finger = polygon([[6.25, seat - 1], [6.25, edge + 0.2], [7.7, edge + 0.2], [6.25, edge + 2.2], [4.75, edge + 2.2], [4.75, seat - 1]]) }
+  finger = extrude(finger_plan, 5, both: true)
+  fingers = spin(finger, count: 3, about: z)
+
+  frame print_bed = place(ring.bottom, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

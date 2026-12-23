@@ -1,0 +1,39 @@
+partdown 2
+part "Uchwyt anteny" {
+  material "TPU 95A" (density: 0.00121 g/mm3)
+  color "#d9468f"
+  made by print(walls: 3, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: the antenna's head is a guess. Measure yours where the socket should hold it, head or stem.
+  param grip_d: length = 7 in 2..11 "Antenna size at the socket"
+  param play: length = 0.2 "Gap, so the socket holds without crushing"
+  frame rim = place(origin: [0, 85.7, 20], z: [0, 0.5, 0.866], x: [1, 0, 0])
+  frame root = place(origin: [0, 78.2, 7], z: [0, 0.5, 0.866], x: [1, 0, 0])
+
+  // An upright on the tail, and a tab under the floor.
+  sketch plate_plan on xz(-76) { plate = rect(20, 17, center: [0, 6.5]) }
+  plate = extrude(plate_plan, 2.2, down: true)
+  soft_plate = fillet(edges(near: [10, 77.1, 15]) + edges(near: [-10, 77.1, 15]), 5)
+  // The round socket leans back.
+  sketch socket_plan on root { socket = circle(d: grip_d + 4) }
+  socket = extrude(socket_plan, 15)
+  soft_rim = fillet(edges(socket.end, socket.sides), 1)
+  sketch trim_plan on xy(40) { inside = rect(30, 20, center: [0, 66]) }
+  trim = cut(trim_plan, depth: 60)
+  sketch tab_plan on xy { tab = rect(20, 11.6, center: [0, 72.4], corner: [3, 3, 0, 0]) }
+  tab = extrude(tab_plan, 2, down: true)
+  // The antenna drops in from the top. A slit lets the socket give, and its lead runs inside.
+  sketch bore_plan on rim { bore = circle(d: grip_d + play) }
+  bore = cut(bore_plan, depth: 9)
+  sketch lead_drop_plan on rim { drop = circle(d: 3) }
+  lead_drop = cut(lead_drop_plan, depth: 13)
+  sketch lead_plan on xz(-70) { lead = circle(d: 3.4, center: [0, 10]) }
+  lead_way = cut(lead_plan, depth: 14)
+  sketch slit_plan on rim { slit = rect(1.2, 10, center: [0, 5]) }
+  slit = cut(slit_plan, depth: 9)
+  screws = hole(tab.bottom, at: [[7, -72], [-7, -72]], d: 2.3)
+
+  frame print_bed = place(tab.bottom, at: [0, -72])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

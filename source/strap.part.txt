@@ -1,0 +1,11 @@
+partdown 2
+part "Rzep 10 mm" {
+  color "#8a8d94"
+  bought
+  designation "Hook-and-loop strap 10 x 200 mm"
+  mass 2 g
+  // Runs through the closed channel in the floor and round the pack.
+  sketch section on xz(-4.9) { band = rect(35.6, 20.2, center: [0, -7]) - rect(32.8, 17.6, center: [0, -7]) }
+  band = extrude(section, 9.8)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

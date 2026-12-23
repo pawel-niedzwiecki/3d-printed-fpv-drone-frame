@@ -1,0 +1,13 @@
+partdown 2
+part "Czujnik MTF-02P" {
+  color "#c0504d"
+  bought
+  designation "MicoAir MTF-02P"
+  mass 1.5 g
+  sketch plan on xy { board = rect(16, 21.6, corner: 1) }
+  board = extrude(plan, 6.5)
+  // rough: 21.6 x 16 x 6.5 from the maker. Where the two eyes sit is a guess.
+  sketch eyes_plan on board.bottom { eyes = circle(d: 5, center: [0, -4]) + circle(d: 4, center: [0, 4]) }
+  eyes = extrude(eyes_plan, 0.6)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

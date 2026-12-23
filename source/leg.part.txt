@@ -1,0 +1,28 @@
+partdown 2
+part "Nóżka" {
+  material "PETG"
+  color "#4a4b51"
+  made by print(walls: 3, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print, material "ABS", warning "ABS paczy się bez zamkniętej, ciepłej drukarki"
+  or made by print, material "ASA" (density: 0.00107 g/mm3), warning "ASA paczy się bez zamkniętej, ciepłej drukarki"
+
+  param length: length = 20.8 in 18..29 "Leg length below the body, without its soft foot"
+  param flange: length = 1 "Thickness under the motor screws"
+  let top = -1.4
+
+  // A slim round pod. The motor screws and the screwdriver go up inside it once its soft foot is off.
+  sketch pod_plan on xz {
+    wall = path([0, top], line([8.2, top]), line([8, -length]), line([6.9, -length]), line([6.9, top - flange]), line([0, top - flange]))
+  }
+  pod = revolve(pod_plan, axis: y)
+  sketch holes_plan on xy(5) { holes = repeat(circle(d: 2.3), at: ring(center: [0, 0], d: 9, count: 4, start: 0 deg)) + circle(d: 5) }
+  holes = cut(holes_plan, depth: 10)
+  // The windows save weight, and the soft foot clips over their lower edges.
+  sketch window_plan on xz { window = rect(7.4, length - 9.5, center: [0, -(length + 0.5) / 2 - 1], corner: 1) }
+  window = cut(window_plan, depth: 12)
+  windows = spin(window, count: 3, about: z)
+
+  frame print_bed = place(origin: [0, 0, top], z: [0, 0, 1])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

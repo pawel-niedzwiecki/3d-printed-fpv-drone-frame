@@ -1,0 +1,27 @@
+partdown 2
+part "Ogranicznik baterii" {
+  material "PETG"
+  color "#4a4b51"
+  made by print(walls: 3, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print, material "ABS", warning "ABS paczy się bez zamkniętej, ciepłej drukarki"
+  or made by print, material "ASA" (density: 0.00107 g/mm3), warning "ASA paczy się bez zamkniętej, ciepłej drukarki"
+
+  param width: length = 26 "Width"
+  param height: length = 7 "Height below the body"
+  // rough: M2 inserts ask for a finished hole of 3.2. Printed holes come out about 0.2 smaller. Test one first.
+  param insert_d: length = 3.4 in 3..3.8 "Hole for M2 inserts, as drawn"
+
+  // Stands against one end of the pack. The gap lets its leads through.
+  sketch plan on xy { bar = rect(width, 6.6, corner: 3) }
+  bar = extrude(plan, height, down: true)
+  sketch gap_plan on xz { gap = rect(9.6, 5.4, center: [0, -2.7]) }
+  gap = cut(gap_plan)
+  // The inserts go in from underneath. Two millimeters of plastic stay above them.
+  ways = hole(bar.top, at: [[-8.6, 0], [8.6, 0]], d: 2.3)
+  pockets = hole(bar.bottom, at: [[-8.6, 0], [8.6, 0]], d: insert_d, depth: height - 2)
+  mouths = hole(bar.bottom, at: [[-8.6, 0], [8.6, 0]], d: 4.2, depth: height - 5.4)
+
+  frame print_bed = place(bar.bottom, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

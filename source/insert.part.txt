@@ -1,0 +1,11 @@
+partdown 2
+part "Mufka M2" {
+  color "#d4ae52"
+  bought
+  designation "M2 heat-set insert 3 x 3.5"
+  material "360 brass"
+  param depth: length = 3 "Length"
+  sketch plan on xy { ring = circle(d: 3.18) - circle(d: 2) }
+  ring = extrude(plan, depth, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,71 @@
+partdown 2
+part "Pokrywa" {
+  material "PETG"
+  color "#4a4b51"
+  made by print(walls: 2, infill: 30, supports: true)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print, material "ABS", warning "ABS paczy się bez zamkniętej, ciepłej drukarki"
+  or made by print, material "ASA" (density: 0.00107 g/mm3), warning "ASA paczy się bez zamkniętej, ciepłej drukarki"
+
+  param base_z: length = 20 "Seam height"
+  param roof_z: length = 39.9 "Height of the air unit's pads"
+  param skin: length = 0.8 in 0.8..2 "Wall"
+  let lid_screws = [[21.3, 8.7], [-21.3, 8.7], [21.3, -8.7], [-21.3, -8.7], [11.1, -58], [-11.1, -58]]
+  let motors = mirrored([[45, 45]], across: both)
+  let air_unit = grid(center: [0, 0], count: [2, 2], step: [25.5, 25.5])
+
+  // Taut, flat panels with crisp creases: a low wedge nose, the cabin over the air unit, and a kicked-up tail.
+  sketch panel_0 on xz(84) { outline = polygon([[18.4, 15], [18.4, 20.6], [11, 22.6], [4.5, 23.1], [-4.5, 23.1], [-11, 22.6], [-18.4, 20.6], [-18.4, 15]]) }
+  sketch panel_1 on xz(40) { outline = polygon([[18.4, 15], [18.4, 25], [9.5, 31.4], [6.5, 32.2], [-6.5, 32.2], [-9.5, 31.4], [-18.4, 25], [-18.4, 15]]) }
+  sketch panel_2 on xz(17) { outline = polygon([[25.6, 15], [25.6, 27.5], [17.4, 42.8], [9, 43.4], [-9, 43.4], [-17.4, 42.8], [-25.6, 27.5], [-25.6, 15]]) }
+  sketch panel_3 on xz(-17) { outline = polygon([[25.6, 15], [25.6, 29], [17.4, 42.8], [9, 43.4], [-9, 43.4], [-17.4, 42.8], [-25.6, 29], [-25.6, 15]]) }
+  sketch panel_4 on xz(-46) { outline = polygon([[18.4, 15], [18.4, 28], [8.5, 34.6], [5, 35.4], [-5, 35.4], [-8.5, 34.6], [-18.4, 28], [-18.4, 15]]) }
+  sketch panel_5 on xz(-63) { outline = polygon([[18.4, 15], [18.4, 26], [11, 31.6], [6, 32.4], [-6, 32.4], [-11, 31.6], [-18.4, 26], [-18.4, 15]]) }
+  sketch panel_6 on xz(-78) { outline = polygon([[18.4, 15], [18.4, 27.5], [13, 34.4], [7, 35], [-7, 35], [-13, 34.4], [-18.4, 27.5], [-18.4, 15]]) }
+  nose = loft([panel_0, panel_1])
+  screen = loft([panel_1, panel_2])
+  cabin = loft([panel_2, panel_3])
+  deck = loft([panel_3, panel_4])
+  tail = loft([panel_4, panel_5])
+  kick = loft([panel_5, panel_6])
+  // Its edge matches the body, and its sides follow the prop circles.
+  sketch hull_plan on xy { outline = polygon([[13.290, -82.000], [17.400, -79.120], [17.400, -36.000], [25.000, -9.000], [25.000, 9.000], [17.400, 36.000], [17.400, 76.000], [-17.400, 76.000], [-17.400, 36.000], [-25.000, 9.000], [-25.000, -9.000], [-17.400, -36.000], [-17.400, -79.120], [-13.290, -82.000]], corner: [0, 0, 14, 12, 12, 14, 6, 6, 14, 12, 12, 14, 0, 0]) }
+  hull_trim = cut(hull_plan, outside: true)
+  sketch prop_space on xy(70) { space = repeat(circle(r: 33.6), at: motors) }
+  prop_cut = cut(prop_space)
+  // The nose leans back into the bonnet, and the tail leans forward under its edge.
+  sketch rake_plan on yz { rake = polygon([[-95, 21.6], [-82, 21.6], [-78.5, 24.6], [-78.5, 30], [-95, 30]]) + polygon([[76, 26.5], [73, 36], [73, 40], [90, 40], [90, 26.5]]) }
+  rakes = cut(rake_plan)
+  seam = cut(below: xy(base_z))
+  hollow = shell(open: seam.floor, wall: skin)
+
+  // Screw posts.
+  sketch posts_plan on xy(base_z) { posts = (repeat(circle(d: 6.2), at: lid_screws) & polygon([[13.290, -82.000], [17.400, -79.120], [17.400, -36.000], [25.000, -9.000], [25.000, 9.000], [17.400, 36.000], [17.400, 76.000], [-17.400, 76.000], [-17.400, 36.000], [-25.000, 9.000], [-25.000, -9.000], [-17.400, -36.000], [-17.400, -79.120], [-13.290, -82.000]], corner: [0, 0, 14, 12, 12, 14, 6, 6, 14, 12, 12, 14, 0, 0])) - repeat(circle(r: 33.6), at: motors) }
+  posts = extrude(posts_plan, 5.5)
+  // Short pads hang the air unit clear of the roof, so air passes over it.
+  sketch pads_plan on xy(roof_z) { pads = repeat(circle(d: 6.8), at: air_unit) }
+  pads = extrude(pads_plan, 2.8)
+  sketch heads_plan on xy(60) { heads = repeat(circle(d: 4.6), at: lid_screws) }
+  head_pockets = cut(heads_plan, depth: 60 - base_z - 1.8)
+  sketch shanks_plan on xy(60) { shanks = repeat(circle(d: 2.3), at: lid_screws) + repeat(circle(d: 1.9), at: air_unit) }
+  shanks = cut(shanks_plan, depth: 41)
+  // The air unit takes M1.6 screws. Flat seats sink the air unit's screw heads into the dome.
+  sketch sinks_plan on xy(60) { sinks = repeat(circle(d: 3.8), at: air_unit) }
+  sinks = cut(sinks_plan, depth: 60 - roof_z - 1.6)
+
+  // Two ledges tuck under the body's catches, so the tail needs no screws.
+  sketch ledge_plan on yz(9) { ledge = rect(1.75, 2.6, center: [74.825, 21.3]) }
+  ledge = extrude(ledge_plan, 3.4)
+  other_ledge = mirror(ledge, across: yz)
+
+  // Arrow louvers let the air unit's heat out through the roof and the rear deck.
+  sketch louvers_plan on xy(60) { louvers = stroke([[-7.5, -7.375], [0, -11.5], [7.5, -7.375]], width: 2) + stroke([[-7.5, -1.875], [0, -6], [7.5, -1.875]], width: 2) + stroke([[-7.5, 3.625], [0, -0.5], [7.5, 3.625]], width: 2) + stroke([[-7.5, 9.125], [0, 5], [7.5, 9.125]], width: 2) }
+  louvers = cut(louvers_plan, depth: 19)
+  sketch deck_plan on xy(60) { louvers = stroke([[-6.5, 26.575], [0, 23], [6.5, 26.575]], width: 1.5) + stroke([[-5.5, 32.025], [0, 29], [5.5, 32.025]], width: 1.5) + stroke([[-4.5, 37.475], [0, 35], [4.5, 37.475]], width: 1.5) }
+  deck_louvers = cut(deck_plan, depth: 32)
+  // Two blades of air on the bonnet, over the flow sensor.
+  sketch bonnet_plan on xy(60) { blades = polygon([[2.4, -44], [5, -44], [7.4, -66], [6, -66]]) + polygon([[-2.4, -44], [-5, -44], [-7.4, -66], [-6, -66]]) }
+  bonnet_vents = cut(bonnet_plan, depth: 37)
+  frame print_bed = place(origin: [0, 0, base_z], z: [0, 0, -1])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

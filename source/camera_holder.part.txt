@@ -1,0 +1,72 @@
+partdown 2
+part "Uchwyt kamery O3" {
+  material "PETG"
+  color "#d9468f"
+  made by print(walls: 3, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print, material "ABS", warning "ABS paczy się bez zamkniętej, ciepłej drukarki"
+  or made by print, material "ASA" (density: 0.00107 g/mm3), warning "ASA paczy się bez zamkniętej, ciepłej drukarki"
+
+  // rough: camera 20 wide, 21.2 long, 19.5 high, two M2 holes a side 6 apart. Where that pair sits is a guess: measure it.
+  param camera_w: length = 20 "Camera width"
+  param camera_z: length = 11.2 "Camera height above the body's underside"
+  param camera_y: length = -71.5 "Middle of the side screws, front to back"
+  param window_d: length = 16.6 in 14..17 "Lens opening"
+  param camera_open: count = 1 in 0..1 "1 with a camera, 0 for a closed nose"
+  // rough: M2 inserts ask for a finished hole of 3.2. Printed holes come out about 0.2 smaller. Test one first.
+  param insert_d: length = 3.4 in 3..3.8 "Hole for M2 inserts, as drawn"
+
+  let inside = camera_w / 2 + 0.2
+
+  // A bezel closes the nose around the lens, with the body's own swept corners.
+  sketch face_plan on xy(1.3) { face = polygon([[13.290, -82.000], [17.400, -79.120], [17.400, -36.000], [25.000, -9.000], [25.000, 9.000], [17.400, 36.000], [17.400, 76.000], [-17.400, 76.000], [-17.400, 36.000], [-25.000, 9.000], [-25.000, -9.000], [-17.400, -36.000], [-17.400, -79.120], [-13.290, -82.000]], corner: [0, 0, 14, 12, 12, 14, 6, 6, 14, 12, 12, 14, 0, 0]) & rect(40, 3, center: [0, -81.9]) }
+  face = extrude(face_plan, 18.6)
+  // Two cheeks hold the camera by its sides.
+  sketch cheek_plan on yz(inside) { cheek = polygon([[-81, 5.6], [-68.2, 5.6], [-65.6, 8.2], [-65.6, 19.9], [-81, 19.9]]) }
+  cheek = extrude(cheek_plan, 1.5)
+  // Feet hold inserts, melted in from above through the gap beside each cheek.
+  sketch foot_plan on xy(1.3) { foot = rect(16.1 - inside, 7, center: [(16.1 + inside) / 2, -77.4]) }
+  foot = extrude(foot_plan, 5.2)
+  other_side = mirror(cheek + foot, across: yz)
+  sketch pockets_plan on xy(30) { pockets = repeat(circle(d: insert_d), at: [[13.6, -77], [-13.6, -77]]) }
+  pockets = cut(pockets_plan, depth: 26.8)
+  sketch ways_plan on xy(5) { ways = repeat(circle(d: 2.3), at: [[13.6, -77], [-13.6, -77]]) }
+  ways = cut(ways_plan, depth: 5)
+  // Everything behind the bezel stays clear of the body's walls.
+  sketch keep_plan on xy(1) { keep = polygon([[16.150, -80.750], [16.150, -35.827], [23.750, -8.827], [23.750, 8.827], [16.150, 35.827], [16.150, 74.750], [-16.150, 74.750], [-16.150, 35.827], [-23.750, 8.827], [-23.750, -8.827], [-16.150, -35.827], [-16.150, -80.750]], corner: [4.75, 12.75, 10.75, 10.75, 12.75, 4.75, 4.75, 12.75, 10.75, 10.75, 12.75, 4.75]) + (polygon([[13.290, -82.000], [17.400, -79.120], [17.400, -36.000], [25.000, -9.000], [25.000, 9.000], [17.400, 36.000], [17.400, 76.000], [-17.400, 76.000], [-17.400, 36.000], [-25.000, 9.000], [-25.000, -9.000], [-17.400, -36.000], [-17.400, -79.120], [-13.290, -82.000]], corner: [0, 0, 14, 12, 12, 14, 6, 6, 14, 12, 12, 14, 0, 0]) & rect(40, 3, center: [0, -81.9])) }
+  keep = cut(keep_plan, outside: true)
+  sketch lens_plan on xz(90) { lens = circle(d: window_d, center: [0, camera_z]) }
+  lens = cut(lens_plan, depth: [8.6, 13][camera_open])
+  lens_flare = fillet(edges(lens.walls, face.front), [0.3, 1.2][camera_open])
+
+  // An angular mask covers the nose: a six-sided bay for the lens, and arms that frame slanted intakes.
+  sketch mask_plan on xz(82.2) {
+    outline = polygon([[9.5, 22.2], [17.2, 19.4], [17.2, 15.6], [14.6, 11.2], [17.2, 6.8], [17.2, 2.2], [10, -0.6], [-10, -0.6], [-17.2, 2.2], [-17.2, 6.8], [-14.6, 11.2], [-17.2, 15.6], [-17.2, 19.4], [-9.5, 22.2]])
+    bay = polygon([[11, camera_z], [5.6, camera_z + 9.2], [-5.6, camera_z + 9.2], [-11, camera_z], [-5.6, camera_z - 9.2], [5.6, camera_z - 9.2]])
+    low = polygon([[9.4, 3.2], [15.4, 3.6], [15.4, 6.2], [13, 9.6]])
+    recesses = low + mirror(low, across: y)
+    mask = outline - bay - recesses
+  }
+  mask = extrude(mask_plan, 1.6)
+  // The mask stands 0.2 off the body and the lid, and joins the face behind it.
+  sketch bridge_plan on xz(81.5) { bridge = rect(26, 18.6, center: [0, 10.6]) - circle(d: 18.4, center: [0, camera_z]) - polygon([[9.4, 3.2], [15.4, 3.6], [15.4, 6.2], [13, 9.6]]) - polygon([[-9.4, 3.2], [-15.4, 3.6], [-15.4, 6.2], [-13, 9.6]]) - polygon([[11, camera_z], [5.6, camera_z + 9.2], [-5.6, camera_z + 9.2], [-11, camera_z], [-5.6, camera_z - 9.2], [5.6, camera_z - 9.2]]) }
+  bridge = extrude(bridge_plan, 0.8)
+  // The mask leans back at the top, in line with the bonnet.
+  sketch lean_plan on yz { lean = polygon([[-84, 20.8], [-83, 22.2], [-83, 24], [-84, 24]]) }
+  lean = cut(lean_plan)
+  // The upper intakes run right through, and feed cooling air past the camera.
+  sketch intake_plan on xz(90) { intake = polygon([[10.4, 18.8], [15.4, 17.6], [15.4, 16.1], [13.4, 12.8]]) }
+  intake = cut(intake_plan, depth: 14)
+  other_intake = mirror(intake, across: yz)
+  // Behind the mask they open out to the side wall, so no thin strip is left.
+  sketch relief_plan on xz(82.1) { relief = polygon([[14, 18.1], [18, 18.1], [18, 14], [14, 14]]) }
+  relief = cut(relief_plan, depth: 2)
+  other_relief = mirror(relief, across: yz)
+
+  // A cross takes two screws a side, whether the camera's holes sit one above the other or one behind the other.
+  sketch camera_screw_plan on yz { cross = slot(from: [camera_y - 3, camera_z], to: [camera_y + 3, camera_z], width: 2.3) + slot(from: [camera_y, camera_z - 3], to: [camera_y, camera_z + 3], width: 2.3) }
+  camera_screws = cut(camera_screw_plan)
+
+  frame print_bed = place(origin: [0, -83.8, 11.2], z: [0, -1, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

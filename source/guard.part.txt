@@ -1,0 +1,54 @@
+partdown 2
+part "Osłona śmigła" {
+  material "PETG"
+  color "#4a4b51"
+  made by print(walls: 2, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print, material "ABS", warning "ABS paczy się bez zamkniętej, ciepłej drukarki"
+  or made by print, material "ASA" (density: 0.00107 g/mm3), warning "ASA paczy się bez zamkniętej, ciepłej drukarki"
+
+  param motor_xy: length = 45 "Motor position from center"
+  param guard_r: length = 33.6 "Inside radius"
+  param guard_t: length = 0.9 in 0.8..2 "Ring wall"
+  param guard_h: length = 16.5 in 16..19.5 "Ring height"
+  param collar_t: length = 1.4 "Collar under the motor"
+  let m = motor_xy
+  let r2 = guard_r + guard_t
+
+  // A thin ring. Its top edge is rounded outward to let air in smoothly, and stiffens it.
+  sketch section on xz(-m) {
+    ring = path([m + guard_r, -collar_t], line([m + r2, -collar_t]), line([m + r2, guard_h - 3.4]), line([m + r2 + 2.2, guard_h - 1.2]), line([m + r2 + 2.2, guard_h - 0.5]), arc([m + guard_r + 2.5, guard_h - 0.1], through: [m + guard_r + 2.8, guard_h - 0.03]), arc([m + guard_r, guard_h - 2.6], center: [m + guard_r + 2.5, guard_h - 2.6], way: ccw))
+  }
+  ring = revolve(section, axis: y, at: m)
+  // Two feet hold the ring to the body: a tongue beside its wall, and a tab under its floor.
+  sketch tongues_plan on xy(-collar_t) { tongues = (rect(4.6, 9, center: [25.4, 15.5]) + rect(2.2, 12, center: [18.7, 66.6])) - circle(r: guard_r, center: [m, m]) }
+  tongues = extrude(tongues_plan, 9)
+  // The body itself closes the ring here.
+  sketch gap_plan on xy(30) { gap = polygon([[17.600, -82.200], [17.600, -36.028], [25.200, -9.028], [25.200, 9.028], [17.600, 36.028], [17.600, 76.200], [-17.600, 76.200], [-17.600, 36.028], [-25.200, 9.028], [-25.200, -9.028], [-17.600, -36.028], [-17.600, -82.200]], corner: [6.2, 14.2, 12.2, 12.2, 14.2, 6.2, 6.2, 14.2, 12.2, 12.2, 14.2, 6.2]) }
+  gap = cut(gap_plan, depth: 40)
+  sketch arm_gap_plan on xy(30) { gap = stroke([[m - 8, m - 8], [m - 28, m - 28]], width: 9.2) }
+  arm_gap = cut(arm_gap_plan, depth: 30)
+  sketch tabs_plan on xy(-collar_t) { tabs = (rect(8.4, 8.4, center: [21.7, 14.2], corner: 2) + rect(9.8, 9, center: [14.9, 68.1], corner: 2)) - circle(r: guard_r, center: [m, m]) }
+  tabs = extrude(tabs_plan, collar_t)
+
+  // The collar sits between the motor plate and the leg. The motor screws hold it.
+  sketch collar_plan on xy(-collar_t) { collar = circle(r: 11.4, center: [m, m]) }
+  collar = extrude(collar_plan, 4)
+  sketch cup_plan on xy(4) {
+    seat = circle(r: 9.6, center: [m, m])
+    arm = stroke([[m, m], [m - 20, m - 20]], width: 9.2)
+    cup = seat + arm
+  }
+  cup = cut(cup_plan, depth: 4)
+  sketch spokes_plan on xy(-collar_t) {
+    side = stroke([[m + 10.4 * cos(345 deg), m + 10.4 * sin(345 deg)], [m + 34 * cos(345 deg), m + 34 * sin(345 deg)]], width: 2.6)
+    back = stroke([[m + 10.4 * cos(105 deg), m + 10.4 * sin(105 deg)], [m + 34 * cos(105 deg), m + 34 * sin(105 deg)]], width: 2.6)
+    both = side + back
+  }
+  spokes = extrude(spokes_plan, 5.4)
+  sketch holes_plan on xy(5) { holes = repeat(circle(d: 2.3), at: ring(center: [m, m], d: 9, count: 4, start: 0 deg)) + circle(d: 5, center: [m, m]) + circle(d: 2.3, center: [20.7, 13.2]) + circle(d: 2.3, center: [13.4, 69]) }
+  holes = cut(holes_plan, depth: 8)
+
+  frame print_bed = place(origin: [m, m, -collar_t], z: [0, 0, -1])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

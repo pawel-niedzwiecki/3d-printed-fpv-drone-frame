@@ -1,0 +1,171 @@
+partdown 2
+part "Korpus" {
+  material "PETG"
+  color "#4a4b51"
+  made by print(walls: 3, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print, material "ABS", warning "ABS paczy się bez zamkniętej, ciepłej drukarki"
+  or made by print, material "ASA" (density: 0.00107 g/mm3), warning "ASA paczy się bez zamkniętej, ciepłej drukarki"
+
+  param motor_xy: length = 45 "Motor position from center"
+  param guard_r: length = 33.6 "Inside radius of the guards"
+  param body_h: length = 20 "Body wall height"
+  param wall: length = 0.9 "Curved wall"
+  param floor_t: length = 1 "Floor"
+  param plate_t: length = 1.6 "Motor plate"
+  param strap_w: length = 10 in 8..10 "Battery strap width"
+  // rough: M2 inserts ask for a finished hole of 3.2. Printed holes come out about 0.2 smaller. Test one first.
+  param insert_d: length = 3.4 in 3..3.8 "Hole for M2 inserts, as drawn"
+
+  let m = motor_xy
+  let motors = mirrored([[m, m]], across: both)
+  let lid_screws = [[21.3, 8.7], [-21.3, 8.7], [21.3, -8.7], [-21.3, -8.7], [11.1, -58], [-11.1, -58]]
+
+  // The body fills the space between the four props, and its sides follow their circles.
+  sketch body_plan on xy { outline = polygon([[13.290, -82.000], [17.400, -79.120], [17.400, -36.000], [25.000, -9.000], [25.000, 9.000], [17.400, 36.000], [17.400, 76.000], [-17.400, 76.000], [-17.400, 36.000], [-25.000, 9.000], [-25.000, -9.000], [-17.400, -36.000], [-17.400, -79.120], [-13.290, -82.000]], corner: [0, 0, 14, 12, 12, 14, 6, 6, 14, 12, 12, 14, 0, 0]) - repeat(circle(r: guard_r), at: motors) }
+  body = extrude(body_plan, body_h)
+  // Room for the electronics.
+  sketch room_plan on xy(body_h) { room = polygon([[16.500, -81.100], [16.500, -35.876], [24.100, -8.876], [24.100, 8.876], [16.500, 35.876], [16.500, 75.100], [-16.500, 75.100], [-16.500, 35.876], [-24.100, 8.876], [-24.100, -8.876], [-16.500, -35.876], [-16.500, -81.100]], corner: [5.1, 13.1, 11.1, 11.1, 13.1, 5.1, 5.1, 13.1, 11.1, 11.1, 13.1, 5.1]) - repeat(circle(r: guard_r + wall), at: motors) }
+  room = cut(room_plan, depth: body_h - floor_t)
+
+  // Motor plates on closed, rounded arms.
+  sketch arms_plan on xy {
+    arm = stroke([[m - 5.6, m - 5.6], [m - 26, m - 26]], width: 9)
+    half = arm + mirror(arm, across: y)
+    arms = half + mirror(half, across: x)
+  }
+  arms = extrude(arms_plan, 7.8)
+  arm_tops = fillet(edges(arms.top, arms.sides, straight), 1.6)
+  sketch plates_plan on xy { plates = repeat(circle(r: 9.4), at: motors) }
+  plates = extrude(plates_plan, plate_t)
+  sketch seats_plan on xy(12) { seats = repeat(circle(r: 8.6), at: motors) }
+  seats = cut(seats_plan, depth: 12 - plate_t)
+  // A low rim makes a stiff dish of each motor plate, and takes its load into the arm.
+  sketch rims_plan on xy { rims = repeat(circle(r: 9.4) - circle(r: 8.5), at: motors) }
+  rims = extrude(rims_plan, 7.6)
+  // The arms' side walls run on to the electronics' posts, so the thin floor needn't carry them.
+  sketch roots_plan on xy {
+    root = stroke([[m - 25, m - 25], [m - 35.5, m - 35.5]], width: 9)
+    side = root + mirror(root, across: y)
+    roots = side + mirror(side, across: x)
+  }
+  roots = extrude(roots_plan, 7.8)
+  // The motor wires run inside the arms, out of sight.
+  sketch wires_plan on xy(6.4) {
+    wire = stroke([[m - 5, m - 5], [m - 29, m - 29]], width: 6)
+    half = wire + mirror(wire, across: y)
+    wires = half + mirror(half, across: x) - repeat(circle(r: 8.4), at: motors)
+  }
+  wires = cut(wires_plan, depth: 6.4 - floor_t)
+  sketch motor_holes_plan on xy(6) {
+    four = repeat(circle(d: 2.3), at: ring(center: [0, 0], d: 9, count: 4, start: 0 deg)) + circle(d: 5)
+    all = repeat(four, at: motors)
+  }
+  motor_holes = cut(motor_holes_plan, depth: 7)
+
+  // A roofed channel keeps the battery strap away from the electronics.
+  sketch strap_box_plan on xy { box = rect(42, strap_w + 3) }
+  strap_box = extrude(strap_box_plan, 4.8)
+  sketch strap_way_plan on xy(3.6) { way = rect(39, strap_w + 0.6) }
+  strap_way = cut(strap_way_plan, depth: 3.6 - floor_t)
+  sketch strap_slots_plan on xy(2) { slots = rect(3.6, strap_w + 0.6, center: [17.7, 0]) + rect(3.6, strap_w + 0.6, center: [-17.7, 0]) }
+  strap_slots = cut(strap_slots_plan, depth: 3)
+
+  // Posts for the 16 x 16 electronics.
+  // why: the user wants each insert melted in from the side opposite its screw, so the screw pulls it against solid plastic.
+  let stack = grid(center: [0, 0], count: [2, 2], step: [16, 16])
+  sketch posts_plan on xy { posts = repeat(circle(d: 6.2), at: stack) }
+  posts = extrude(posts_plan, 8.5)
+  sketch post_pockets_plan on xy(5.4) { pockets = repeat(circle(d: insert_d), at: stack) }
+  post_pockets = cut(post_pockets_plan, depth: 6)
+  sketch post_ways_plan on xy(9) { ways = repeat(circle(d: 2.3), at: stack) }
+  post_ways = cut(post_ways_plan, depth: 9)
+
+  // Lid posts. Their inserts go in from underneath, their screws from the top.
+  sketch bosses_plan on xy { bosses = repeat(circle(d: 6.2), at: lid_screws) - repeat(circle(r: guard_r), at: motors) }
+  bosses = extrude(bosses_plan, body_h)
+  sketch lid_mouths_plan on xy(9.3) { mouths = repeat(circle(d: 4.4), at: lid_screws) }
+  lid_mouths = cut(lid_mouths_plan, depth: 10)
+  sketch lid_pockets_plan on xy(13.4) { pockets = repeat(circle(d: insert_d), at: lid_screws) }
+  lid_pockets = cut(lid_pockets_plan, depth: 5)
+  sketch lid_ways_plan on xy(body_h + 1) { ways = repeat(circle(d: 2.3), at: lid_screws) }
+  lid_ways = cut(lid_ways_plan, depth: body_h)
+
+  // Blocks on the floor hold the guards' and the antenna holder's inserts, melted in from above.
+  let floor_screws = mirrored([[13.4, 69], [20.7, 13.2]], across: both)
+  let tail_screws = [[7, 72], [-7, 72]]
+  sketch blocks_plan on xy {
+    quarter = rect(6, 6.4, center: [13.75, 69]) + rect(6, 6.4, center: [20.7, 13.2])
+    both = quarter + mirror(quarter, across: y)
+    blocks = (both + mirror(both, across: x) + rect(20.4, 6, center: [0, 72.4])) & polygon([[13.290, -82.000], [17.400, -79.120], [17.400, -36.000], [25.000, -9.000], [25.000, 9.000], [17.400, 36.000], [17.400, 76.000], [-17.400, 76.000], [-17.400, 36.000], [-25.000, 9.000], [-25.000, -9.000], [-17.400, -36.000], [-17.400, -79.120], [-13.290, -82.000]], corner: [0, 0, 14, 12, 12, 14, 6, 6, 14, 12, 12, 14, 0, 0])
+  }
+  blocks = extrude(blocks_plan, 5)
+  // These four also tie the arms to the body's walls, so they stand taller, with a wider way down for the soldering iron.
+  sketch ties_plan on xy {
+    quarter = rect(7, 7.4, center: [20.7, 14.1])
+    both = quarter + mirror(quarter, across: y)
+    ties = (both + mirror(both, across: x)) & polygon([[13.290, -82.000], [17.400, -79.120], [17.400, -36.000], [25.000, -9.000], [25.000, 9.000], [17.400, 36.000], [17.400, 76.000], [-17.400, 76.000], [-17.400, 36.000], [-25.000, 9.000], [-25.000, -9.000], [-17.400, -36.000], [-17.400, -79.120], [-13.290, -82.000]], corner: [0, 0, 14, 12, 12, 14, 6, 6, 14, 12, 12, 14, 0, 0])
+  }
+  ties = extrude(ties_plan, 12)
+  // Each arm ends in a deep block that grips the body's wall, with the wires passing through it.
+  sketch grips_plan on xy {
+    quarter = stroke([[m - 21, m - 21], [m - 29.5, m - 29.5]], width: 14)
+    both = quarter + mirror(quarter, across: y)
+    grips = ((both + mirror(both, across: x)) & polygon([[13.290, -82.000], [17.400, -79.120], [17.400, -36.000], [25.000, -9.000], [25.000, 9.000], [17.400, 36.000], [17.400, 76.000], [-17.400, 76.000], [-17.400, 36.000], [-25.000, 9.000], [-25.000, -9.000], [-17.400, -36.000], [-17.400, -79.120], [-13.290, -82.000]], corner: [0, 0, 14, 12, 12, 14, 6, 6, 14, 12, 12, 14, 0, 0])) - repeat(circle(r: guard_r), at: motors)
+  }
+  grips = extrude(grips_plan, 12)
+  grip_ways = cut(wires_plan, depth: 6.4 - floor_t)
+  sketch tie_ways_plan on xy(30) { ways = repeat(circle(d: 3.8), at: mirrored([[20.7, 13.2]], across: both)) }
+  tie_ways = cut(tie_ways_plan, depth: 24.6)
+  // The motor wires come up to the ESC here, between the side walls.
+  sketch troughs_plan on xy(12) {
+    trough = stroke([[m - 28, m - 28], [m - 33, m - 33]], width: 6)
+    side = trough + mirror(trough, across: y)
+    troughs = side + mirror(side, across: x)
+  }
+  troughs = cut(troughs_plan, depth: 12 - floor_t)
+  sketch floor_pockets_plan on xy(30) { pockets = repeat(circle(d: insert_d), at: floor_screws) + repeat(circle(d: insert_d), at: tail_screws) }
+  floor_pockets = cut(floor_pockets_plan, depth: 28.4)
+  sketch floor_ways_plan on xy(5) { ways = repeat(circle(d: 2.3), at: floor_screws) + repeat(circle(d: 2.3), at: tail_screws) }
+  floor_ways = cut(floor_ways_plan, depth: 6)
+
+  // Room and a window for the flow sensor, which looks at the ground.
+  sketch sensor_room_plan on xy(9) { room = rect(16.5, 22.2, center: [0, -48.6]) }
+  sensor_room = cut(sensor_room_plan, depth: 9 - floor_t)
+  sketch sensor_window_plan on xy(3) { window = rect(12.6, 18, center: [0, -48.6], corner: 3) }
+  sensor_window = cut(sensor_window_plan, depth: 4)
+  // The battery plug tucks up through here. The pack hides most of it.
+  sketch plug_plan on xy(3) { way = rect(11.6, 28, center: [0, 30.5], corner: 3) }
+  plug_way = cut(plug_plan, depth: 4)
+  // Slots let the battery stops slide to suit the pack.
+  sketch stop_slots_plan on xy(3) {
+    one = slot(from: [8.6, 31.6], to: [8.6, 34.8], width: 2.3)
+    pair = one + mirror(one, across: y)
+    slots = pair + mirror(pair, across: x)
+  }
+  stop_slots = cut(stop_slots_plan, depth: 4)
+
+  // The nose is open for the camera holder, which two screws hold from below.
+  sketch nose_plan on xy(body_h) { open = rect(40, 6, center: [0, -83.2]) }
+  nose_open = cut(nose_plan, depth: body_h - floor_t)
+  sketch nose_screws_plan on xy(3) { holes = repeat(circle(d: 2.3), at: [[13.6, -77], [-13.6, -77]]) }
+  nose_screws = cut(nose_screws_plan, depth: 4)
+
+  // USB-C on the right, cooling on the left, a way out for the antenna lead.
+  sketch usb_plan on yz(30) { usb = rect(11, 7.6, center: [0, 14.9], corner: 2.5) }
+  usb = cut(usb_plan, depth: 10)
+  sketch side_vents_plan on yz(-18) { vents = repeat(slot(from: [-1.2, 8.5], to: [1.2, 16.5], width: 1.8), at: [[-3.4, 0], [0, 0], [3.4, 0]]) }
+  side_vents = cut(side_vents_plan, depth: 10)
+  sketch cable_plan on xz(-70) { cable = circle(d: 3.4, center: [0, 10]) }
+  cable_hole = cut(cable_plan, depth: 10)
+  // The GPS rests on two bars, level and away from the power wires. Two catches behind it hold the back of the lid.
+  sketch gps_plan on xy(17.6) { rests = (rect(26, 3, center: [0, 54.5]) + rect(33.4, 2, center: [0, 64])) - repeat(circle(r: guard_r + 0.5), at: motors) }
+  gps_rest = extrude(gps_plan, 2.4)
+  // why: the catches are here and not on the lid, so that the lid prints flat on its rim.
+  sketch catch_plan on yz(9.4) { hook = polygon([[75.3, 16], [75.3, 19.9], [73.7, 19.9], [73.7, 22.9], [74.8, 22.9], [74.8, 23.9], [74.1, 24.6], [72.4, 24.6], [72.4, 18.9]]) }
+  lid_catch = extrude(catch_plan, 2.6)
+  other_catch = mirror(lid_catch, across: yz)
+
+  frame print_bed = place(body.bottom, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

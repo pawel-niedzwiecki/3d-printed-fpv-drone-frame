@@ -1,0 +1,24 @@
+partdown 2
+part "Elektronika 16 x 16" {
+  color "#3f8f6b"
+  bought
+  designation "Flywoo GOKU GN405 V3 and BS 20A V3"
+  mass 7.8 g
+  // rough: board outlines from the maker. The heights and the USB place are guesses.
+  let posts = grid(center: [0, 0], count: [2, 2], step: [16, 16])
+  sketch esc_plan on xy(10.6) { esc = rect(33, 27, corner: 2) - repeat(circle(d: 2.2), at: posts) }
+  esc = extrude(esc_plan, 1.6)
+  sketch parts_plan on xy(12) { chips = rect(20, 5) + rect(5, 9, center: [12.6, 0]) + rect(5, 9, center: [-12.6, 0]) + rect(6, 4, center: [0, 11]) }
+  chips = extrude(parts_plan, 1.4)
+  sketch spacers_plan on xy(8.5) { spacers = repeat(circle(d: 4) - circle(d: 2.2), at: posts) }
+  spacers = extrude(spacers_plan, 9)
+  sketch fc_plan on xy(16) { fc = rect(25, 23, corner: 2) - repeat(circle(d: 2.2), at: posts) }
+  fc = extrude(fc_plan, 1.2)
+  sketch fc_parts_plan on xy(17) { chips = rect(9, 9) + rect(4, 4, center: [-8, 1]) + rect(5, 3, center: [3, -9]) }
+  fc_chips = extrude(fc_parts_plan, 1.4)
+  sketch usb_plan on xy(13) { usb = rect(7, 8.9, center: [10, 0]) }
+  usb = extrude(usb_plan, 3.2)
+  sketch pins_plan on xy(12) { pins = rect(10, 2, center: [0, -9.6]) }
+  pins = extrude(pins_plan, 4.5)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

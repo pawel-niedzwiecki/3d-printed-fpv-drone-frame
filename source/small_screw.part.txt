@@ -1,0 +1,13 @@
+partdown 2
+part "Śruba M1.6" {
+  color "#b9bcc2"
+  bought
+  designation "ISO 4762 M1.6 x {length}"
+  param length: length = 4 "Length"
+  material "Steel" (density: 0.00785 g/mm3)
+  sketch head_plan on xy { head = circle(d: 3) }
+  head = extrude(head_plan, 1.6)
+  sketch shank_plan on xy(0.2) { shank = circle(d: 1.55) }
+  shank = extrude(shank_plan, length + 0.2, down: true)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

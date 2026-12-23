@@ -1,0 +1,13 @@
+partdown 2
+part "GPS GM10 Mini V3" {
+  color "#c9c2b0"
+  bought
+  designation "Flywoo GOKU GM10 Mini V3 z kompasem"
+  mass 4.1 g
+  // 18 x 18 x 4.8 from the maker. rough: which side its plug is on is unknown.
+  sketch plan on xy { board = rect(18, 18, corner: 1) }
+  board = extrude(plan, 1.2)
+  sketch patch_plan on xy(1) { patch = rect(17, 17, corner: 1) }
+  patch = extrude(patch_plan, 3.8)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

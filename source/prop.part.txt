@@ -1,0 +1,17 @@
+partdown 2
+part "Śmigło 2512" {
+  color "#ff5fa8"
+  bought
+  designation "Gemfan 2512-3"
+  mass 0.8 g
+  param hand: count = 1 in -1..1 "Hand"
+  sketch hub_plan on xy { hub = circle(d: 9) }
+  hub = extrude(hub_plan, 4.2)
+  sketch root on yz(3) { foil = rect(4.6, 1.1, center: [0, 2.1], turn: 26 deg * hand, corner: 0.4) }
+  sketch middle on yz(15) { foil = rect(8.2, 0.9, center: [1 * hand, 2.1], turn: 15 deg * hand, corner: 0.4) }
+  sketch tip on yz(31.66) { foil = rect(4.2, 0.6, center: [1.6 * hand, 2.1], turn: 9 deg * hand, corner: 0.28) }
+  blade = loft([root, middle, tip])
+  blades = spin(blade, count: 3, about: z)
+  bore = hole(hub.top, at: [0, 0], d: 1.5)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

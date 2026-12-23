@@ -1,0 +1,12 @@
+partdown 2
+part "Antena DJI O3" {
+  color "#8d9097"
+  bought
+  designation "DJI O3 Air Unit antenna"
+  mass 3 g
+  // rough: 85 mm long in all, from shop listings. The head's shape and both diameters are a guess.
+  sketch head_plan on xz { half = path([0, -8.5], line([2.3, -8.5]), arc([3.5, -7], through: [3.2, -8.1]), line([3.5, 23]), arc([0, 26.5], through: [2.5, 25.5])) }
+  head = revolve(head_plan, axis: y)
+  lead = tube(along: [[0, 0, -8], [0, 0, -11.5], [0, -6.1, -15]], d: 1.4, bend: 1.5)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

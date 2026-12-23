@@ -1,0 +1,15 @@
+partdown 2
+part "Bateria 2S 650 mAh" {
+  color "#5b7fd1"
+  bought
+  designation "LiPo 2S 650 mAh XT30"
+  mass 40 g
+  // rough: packs on sale run from 57 to 61 long, 30 to 31 wide and 11 to 15 high. Measure yours.
+  param length: length = 61 "Length"
+  param width: length = 31 "Width"
+  param height: length = 15 "Height"
+  sketch plan on xy(-height) { pack = rect(width, length, corner: 2) }
+  pack = extrude(plan, height)
+  soft = fillet(edges(pack, horizontal), 1.5)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

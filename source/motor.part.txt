@@ -1,0 +1,18 @@
+partdown 2
+part "Silnik 1202.5" {
+  color "#c9a24a"
+  bought
+  designation "HGLRC Specter 1202.5 KV11000"
+  mass 4.47 g
+  // rough: outside sizes from the maker, details drawn freely.
+  sketch base_plan on xy { base = circle(d: 13) - circle(d: 3) - repeat(circle(d: 2), at: ring(center: [0, 0], d: 9, count: 4)) }
+  base = extrude(base_plan, 2.2)
+  sketch stator_plan on xy(2.1) { stator = circle(d: 12) }
+  stator = extrude(stator_plan, 2)
+  sketch bell_plan on xy(2.8) { bell = circle(d: 15.84) }
+  bell = extrude(bell_plan, 6.1)
+  bell_edge = fillet(edges(bell.top, bell.sides), 1.2)
+  sketch shaft_plan on xy(8) { shaft = circle(d: 1.5) }
+  shaft = extrude(shaft_plan, 5.7)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

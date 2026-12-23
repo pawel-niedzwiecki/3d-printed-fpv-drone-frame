@@ -1,0 +1,15 @@
+partdown 2
+part "Kamera DJI O3" {
+  color "#74777f"
+  bought
+  designation "DJI O3 camera module"
+  mass 8.3 g
+  // rough: 21.2 long with the lens, 20 wide, 19.5 high, two M2 holes a side 6 apart. The lens and where the holes sit are guesses.
+  sketch plan on xz(8.4) { box = rect(20, 19.5, corner: 3) }
+  box = extrude(plan, 18.7, down: true)
+  sketch lens_plan on box.front { lens = circle(d: 14.6) }
+  lens = extrude(lens_plan, 2.5)
+  sketch side_plan on yz { hole = repeat(circle(d: 2), at: [[0, 3], [0, -3]]) }
+  sides = cut(side_plan)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

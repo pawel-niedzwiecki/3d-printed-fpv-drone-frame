@@ -1,0 +1,12 @@
+partdown 2
+part "DJI O3 Air Unit" {
+  color "#a3a6ad"
+  bought
+  designation "DJI O3 Air Unit"
+  mass 28 g
+  // rough: outside size from the data sheet, M1.6 holes 25.5 apart. Their depth is a guess.
+  sketch plan on xy { box = rect(30.5, 32.5, corner: 2.5) }
+  box = extrude(plan, 14.5)
+  taps = hole(box.top, at: grid(center: [0, 0], count: [2, 2], step: [25.5, 25.5]), d: 1.6, depth: 4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
